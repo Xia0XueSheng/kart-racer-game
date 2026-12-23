@@ -1,75 +1,67 @@
-/**
- * render: Canvas scene rendering and composition.
- */
+/** Composes the coast, racers, pickups, and HUD into each game scene. */
 import { drawCoast } from "./track.js";
 import { drawKart, drawGrid } from "./karts.js";
 import { drawBoxes, drawItemEffects } from "./items.js";
 import { drawHud, drawTitle, drawBanner, formatTime } from "./hud.js";
-function drawStartArch(c) {
-  c.fillStyle = "#252039";
-  c.fillRect(300, 335, 22, 115);
-  c.fillRect(958, 335, 22, 115);
-  c.fillRect(300, 335, 680, 20);
-  c.fillStyle = "#df3559";
-  c.fillRect(385, 291, 510, 46);
-  c.fillStyle = "#fff";
-  c.font = "1000 29px system-ui";
-  c.textAlign = "center";
-  c.fillText("SUNSET GP", 640, 323);
-  c.textAlign = "left";
-  for (let x = 310; x < 350; x += 14) {
-    c.fillStyle = x % 2 ? "#fff" : "#23243c";
-    c.fillRect(x, 337, 14, 14);
+
+function drawStartArch(context) {
+  context.fillStyle = "#252039";
+  context.fillRect(300, 335, 22, 115);
+  context.fillRect(958, 335, 22, 115);
+  context.fillRect(300, 335, 680, 20);
+  context.fillStyle = "#df3559";
+  context.fillRect(385, 291, 510, 46);
+  context.fillStyle = "#fff";
+  context.font = "1000 29px system-ui";
+  context.textAlign = "center";
+  context.fillText("SUNSET GP", 640, 323);
+  context.textAlign = "left";
+  for (let tile = 0; tile < 3; tile += 1) {
+    context.fillStyle = tile % 2 ? "#fff" : "#23243c";
+    context.fillRect(310 + tile * 14, 337, 14, 14);
   }
 }
-export function drawScene(c, s) {
-  c.clearRect(0, 0, 1280, 720);
-  drawCoast(c, s.t, s.mode);
-  if (s.mode === "start") {
-    drawStartArch(c);
-    drawGrid(c);
-    drawTitle(c);
-    drawHud(c, s);
+
+function drawRivals(context, state) {
+  for (let index = 0; index < 7; index += 1) {
+    const x = 420 + index * 72;
+    const y = 520 - (index % 3) * 35;
+    drawKart(context, x, y, 0.96, state.racers[index + 1].color);
+  }
+}
+
+function drawFinishConfetti(context, state) {
+  drawBanner(context, "1st PLACE!");
+  context.fillStyle = "white";
+  context.font = "bold 25px system-ui";
+  context.fillText(`TOTAL ${formatTime(state.time)}   BEST LAP ${formatTime(state.bestLap)}`, 470, 380);
+  for (const piece of state.confetti) {
+    context.fillStyle = piece.color;
+    context.save();
+    context.translate(piece.x, piece.y);
+    context.rotate(piece.r);
+    context.fillRect(-5, -8, 10, 16);
+    context.restore();
+  }
+}
+
+export function drawScene(context, state) {
+  context.clearRect(0, 0, 1280, 720);
+  drawCoast(context, state.t, state.mode);
+  if (state.mode === "start") {
+    drawStartArch(context);
+    drawGrid(context);
+    drawTitle(context);
+    drawHud(context, state);
     return;
   }
-  if (s.mode === "race" || s.mode === "item" || s.mode === "finish") {
-    if (s.mode !== "finish") drawBoxes(c, s.t);
-    for (let i = 0; i < 7; i++) {
-      const x = 420 + i * 72,
-        y = 520 - (i % 3) * 35;
-      drawKart(c, x, y, 0.96, s.racers[i + 1].color);
-    }
-    drawKart(
-      c,
-      640 + s.steer * 35,
-      630,
-      1.72,
-      s.player.color,
-      true,
-      s.drift ? -0.16 : 0,
-    );
-    drawItemEffects(c, s, s.t);
-    drawHud(c, s);
-  }
-  if (s.mode === "race" && s.showLapBanner)
-    drawBanner(c, "LAP 2 / 3", "#ffe45e");
-  if (s.mode === "item") drawBanner(c, "ITEM ACQUIRED!", "#77f5ff");
-  if (s.mode === "finish") {
-    drawBanner(c, "1st PLACE!");
-    c.fillStyle = "white";
-    c.font = "bold 25px system-ui";
-    c.fillText(
-      `TOTAL ${formatTime(s.time)}   BEST LAP ${formatTime(s.bestLap)}`,
-      470,
-      380,
-    );
-    for (const p of s.confetti) {
-      c.fillStyle = p.color;
-      c.save();
-      c.translate(p.x, p.y);
-      c.rotate(p.r);
-      c.fillRect(-5, -8, 10, 16);
-      c.restore();
-    }
-  }
+  if (!["race", "item", "finish"].includes(state.mode)) return;
+  if (state.mode !== "finish") drawBoxes(context, state.t);
+  drawRivals(context, state);
+  drawKart(context, 640 + state.steer * 35, 630, 1.72, state.player.color, true, state.drift ? -0.16 : 0);
+  drawItemEffects(context, state, state.t);
+  drawHud(context, state);
+  if (state.mode === "race" && state.showLapBanner) drawBanner(context, "LAP 2 / 3");
+  if (state.mode === "item") drawBanner(context, "ITEM ACQUIRED!", "#77f5ff");
+  if (state.mode === "finish") drawFinishConfetti(context, state);
 }

@@ -1,32 +1,49 @@
 /**
- * audio: Small WebAudio engine tone and race sound effects.
+ * Audio helpers for the kart engine and short race cues.
+ * AudioContext starts only after the player interacts with the game.
  */
-let ctx, osc, gain;
+let audioContext = null;
+let engineOscillator = null;
+
 export function startAudio() {
-  if (ctx) return;
+  if (audioContext) return;
   try {
-    ctx = new AudioContext();
-    osc = ctx.createOscillator();
-    gain = ctx.createGain();
-    osc.type = "sawtooth";
-    osc.frequency.value = 58;
-    gain.gain.value = 0.025;
-    osc.connect(gain).connect(ctx.destination);
-    osc.start();
-  } catch {}
+    audioContext = new AudioContext();
+    engineOscillator = audioContext.createOscillator();
+    const volume = audioContext.createGain();
+    engineOscillator.type = "sawtooth";
+    engineOscillator.frequency.value = 58;
+    volume.gain.value = 0.025;
+    engineOscillator.connect(volume);
+    volume.connect(audioContext.destination);
+    engineOscillator.start();
+  } catch {
+    audioContext = null;
+    engineOscillator = null;
+  }
 }
+
 export function engine(speed) {
-  if (osc)
-    osc.frequency.setTargetAtTime(48 + speed * 0.12, ctx.currentTime, 0.08);
+  if (!audioContext || !engineOscillator) return;
+  engineOscillator.frequency.setTargetAtTime(
+    48 + speed * 0.12,
+    audioContext.currentTime,
+    0.08,
+  );
 }
-export function beep(freq = 660) {
-  if (!ctx) return;
-  let o = ctx.createOscillator(),
-    g = ctx.createGain();
-  o.frequency.value = freq;
-  g.gain.value = 0.07;
-  o.connect(g).connect(ctx.destination);
-  o.start();
-  g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.16);
-  o.stop(ctx.currentTime + 0.17);
+
+export function beep(frequency = 660) {
+  if (!audioContext) return;
+  const oscillator = audioContext.createOscillator();
+  const volume = audioContext.createGain();
+  oscillator.frequency.value = frequency;
+  volume.gain.value = 0.07;
+  oscillator.connect(volume);
+  volume.connect(audioContext.destination);
+  oscillator.start();
+  volume.gain.exponentialRampToValueAtTime(
+    0.001,
+    audioContext.currentTime + 0.16,
+  );
+  oscillator.stop(audioContext.currentTime + 0.17);
 }

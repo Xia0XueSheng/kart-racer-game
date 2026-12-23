@@ -1,16 +1,6 @@
-/**
- * karts: Kart construction, grid layout, and rival racer simulation.
- */
-export const COLORS = [
-  "#ff3864",
-  "#19e0d2",
-  "#ffd447",
-  "#a965ff",
-  "#ff8c39",
-  "#5bea65",
-  "#f4f2ff",
-  "#ff52c5",
-];
+/** Kart graphics, starting grid, and lightweight AI rival simulation. */
+export const COLORS = ["#ff3864", "#19e0d2", "#ffd447", "#a965ff", "#ff8c39", "#5bea65", "#f4f2ff", "#ff52c5"];
+
 export function makeRacers() {
   return COLORS.map((color, id) => ({
     id,
@@ -22,110 +12,101 @@ export function makeRacers() {
     finished: false,
   }));
 }
-export function drawKart(c, x, y, scale, color, player = false, lean = 0) {
-  c.save();
-  c.translate(x, y);
-  c.rotate(lean);
-  c.scale(scale, scale);
-  c.fillStyle = "rgba(5,7,22,.58)";
-  c.beginPath();
-  c.ellipse(0, 13, 48, 20, 0, 0, 7);
-  c.fill();
-  // Four chunky tires, metal hubs and bright fenders.
-  for (const [wx, wy] of [
-    [-34, -1],
-    [25, -1],
-    [-31, 12],
-    [22, 12],
-  ]) {
-    c.fillStyle = "#171827";
-    c.beginPath();
-    c.roundRect(wx, wy, 15, 20, 4);
-    c.fill();
-    c.fillStyle = "#b9cbd0";
-    c.beginPath();
-    c.arc(wx + 7, wy + 10, 4, 0, 7);
-    c.fill();
+
+export function drawKart(context, x, y, scale, color, player = false, lean = 0) {
+  context.save();
+  context.translate(x, y);
+  context.rotate(lean);
+  context.scale(scale, scale);
+  context.fillStyle = "rgba(5,7,22,0.58)";
+  context.beginPath();
+  context.ellipse(0, 13, 48, 20, 0, 0, Math.PI * 2);
+  context.fill();
+  // Chunky rubber tires have visible metal hubs.
+  for (const [wheelX, wheelY] of [[-34, -1], [25, -1], [-31, 12], [22, 12]]) {
+    context.fillStyle = "#171827";
+    context.beginPath();
+    context.roundRect(wheelX, wheelY, 15, 20, 4);
+    context.fill();
+    context.fillStyle = "#b9cbd0";
+    context.beginPath();
+    context.arc(wheelX + 7, wheelY + 10, 4, 0, Math.PI * 2);
+    context.fill();
   }
-  c.fillStyle = color;
-  c.beginPath();
-  c.moveTo(-39, -13);
-  c.lineTo(-29, -32);
-  c.lineTo(28, -32);
-  c.lineTo(40, -13);
-  c.lineTo(32, 15);
-  c.lineTo(-31, 15);
-  c.closePath();
-  c.fill();
-  c.fillStyle = "#f8d84e";
-  c.fillRect(-35, -9, 9, 12);
-  c.fillRect(27, -9, 9, 12);
-  // Spoiler, rear pipes, number roundel.
-  c.fillStyle = "#24263a";
-  c.fillRect(-34, -35, 68, 6);
-  c.fillRect(-27, -39, 6, 8);
-  c.fillRect(21, -39, 6, 8);
-  c.fillStyle = "#d7dfe0";
-  c.fillRect(-22, 13, 9, 7);
-  c.fillRect(13, 13, 9, 7);
-  c.fillStyle = "#fff4d8";
-  c.beginPath();
-  c.arc(0, -12, 11, 0, 7);
-  c.fill();
-  c.fillStyle = "#27213f";
-  c.font = "bold 13px sans-serif";
-  c.textAlign = "center";
-  c.fillText(String(player ? 1 : 2), 0, -8);
-  // Driver torso, visible arms, helmet visor stripe.
-  c.fillStyle = "#252848";
-  c.fillRect(-18, -31, 36, 16);
-  c.strokeStyle = "#ffd2a7";
-  c.lineWidth = 5;
-  c.beginPath();
-  c.moveTo(-15, -27);
-  c.lineTo(-25, -18);
-  c.moveTo(15, -27);
-  c.lineTo(25, -18);
-  c.stroke();
-  c.fillStyle = "#ffd2a7";
-  c.beginPath();
-  c.arc(0, -34, 13, 0, 7);
-  c.fill();
-  c.fillStyle = player ? "#fff16a" : "#29295f";
-  c.beginPath();
-  c.arc(0, -37, 14, Math.PI, Math.PI * 2);
-  c.fill();
-  c.fillStyle = "#73edff";
-  c.fillRect(-10, -38, 20, 4);
-  c.restore();
+  context.fillStyle = color;
+  context.beginPath();
+  context.moveTo(-39, -13);
+  context.lineTo(-29, -32);
+  context.lineTo(28, -32);
+  context.lineTo(40, -13);
+  context.lineTo(32, 15);
+  context.lineTo(-31, 15);
+  context.closePath();
+  context.fill();
+  context.fillStyle = "#f8d84e";
+  context.fillRect(-35, -9, 9, 12);
+  context.fillRect(27, -9, 9, 12);
+  context.fillStyle = "#24263a";
+  context.fillRect(-34, -35, 68, 6);
+  context.fillRect(-27, -39, 6, 8);
+  context.fillRect(21, -39, 6, 8);
+  context.fillStyle = "#d7dfe0";
+  context.fillRect(-22, 13, 9, 7);
+  context.fillRect(13, 13, 9, 7);
+  // The roundel makes the driver and kart read clearly at screenshot scale.
+  context.fillStyle = "#fff4d8";
+  context.beginPath();
+  context.arc(0, -12, 11, 0, Math.PI * 2);
+  context.fill();
+  context.fillStyle = "#27213f";
+  context.font = "bold 13px sans-serif";
+  context.textAlign = "center";
+  context.fillText(String(player ? 1 : 2), 0, -8);
+  context.fillStyle = "#252848";
+  context.fillRect(-18, -31, 36, 16);
+  context.strokeStyle = "#ffd2a7";
+  context.lineWidth = 5;
+  context.beginPath();
+  context.moveTo(-15, -27);
+  context.lineTo(-25, -18);
+  context.moveTo(15, -27);
+  context.lineTo(25, -18);
+  context.stroke();
+  context.fillStyle = "#ffd2a7";
+  context.beginPath();
+  context.arc(0, -34, 13, 0, Math.PI * 2);
+  context.fill();
+  context.fillStyle = player ? "#fff16a" : "#29295f";
+  context.beginPath();
+  context.arc(0, -37, 14, Math.PI, Math.PI * 2);
+  context.fill();
+  context.fillStyle = "#73edff";
+  context.fillRect(-10, -38, 20, 4);
+  context.restore();
 }
-export function updateRivals(racers, dt, player) {
-  for (const r of racers) {
-    if (!r.id) continue;
-    if (r.spin > 0) {
-      r.spin -= dt;
-      r.speed = Math.max(0, r.speed - 240 * dt);
+
+export function updateRivals(racers, delta, player) {
+  for (const rival of racers) {
+    if (rival.id === 0) continue;
+    if (rival.spin > 0) {
+      rival.spin -= delta;
+      rival.speed = Math.max(0, rival.speed - 240 * delta);
       continue;
     }
-    const gap = player.progress - r.progress,
-      target = 245 + Math.sin(r.id * 3) * 15 + (gap > 0 && gap < 260 ? 26 : 0);
-    r.speed += (target - r.speed) * dt * 0.7;
-    r.progress += r.speed * dt;
-    r.lateral = Math.sin(r.progress * 0.004 + r.id) * 0.43;
-    if (r.progress >= 18000) r.finished = true;
+    const gap = player.progress - rival.progress;
+    const targetSpeed = 245 + Math.sin(rival.id * 3) * 15 + (gap > 0 && gap < 260 ? 26 : 0);
+    rival.speed += (targetSpeed - rival.speed) * delta * 0.7;
+    rival.progress += rival.speed * delta;
+    rival.lateral = Math.sin(rival.progress * 0.004 + rival.id) * 0.43;
+    if (rival.progress >= 18000) rival.finished = true;
   }
 }
-export function drawGrid(c) {
-  for (let i = 0; i < 7; i++) {
-    let row = Math.floor(i / 2),
-      col = i % 2;
-    drawKart(
-      c,
-      460 + col * 355 + (row % 2) * 30,
-      510 - row * 49,
-      1.16,
-      COLORS[i + 1],
-    );
+
+export function drawGrid(context) {
+  for (let index = 0; index < 7; index += 1) {
+    const row = Math.floor(index / 2);
+    const column = index % 2;
+    drawKart(context, 460 + column * 355 + (row % 2) * 30, 510 - row * 49, 1.16, COLORS[index + 1]);
   }
-  drawKart(c, 640, 635, 1.72, COLORS[0], true);
+  drawKart(context, 640, 635, 1.72, COLORS[0], true);
 }
